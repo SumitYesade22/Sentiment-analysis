@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+data/
+models/
+*.onnx
+*.safetensors
+*.pt
+kaggle.json
