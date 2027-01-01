@@ -6,7 +6,7 @@ Agreed plan as of 31 December 2026. This is the reference for the project. Updat
 
 A company has many product reviews but no labels. The system finds what customers like and dislike in each aspect of a product, and how that changes over time.
 
-In one line: humans label a little, an LLM labels more, a small model learns from those labels, and a dashboard shows the insights.
+In one line: one LLM labels a reference set, another labels the training data, a small model learns from those labels, and a dashboard shows the insights.
 
 ## 2. Flow
 
@@ -14,10 +14,10 @@ In one line: humans label a little, an LLM labels more, a small model learns fro
 Amazon Reviews 2023 (Hugging Face)
   -> collect five product types            (Kaggle)
   -> clean, explore, split                 (laptop, DuckDB)
-  -> hand-labelled gold set: dev + test
-  -> OpenAI labels 10-20k training reviews (prompt tuned on gold dev)
+  -> AI-labelled reference set: dev + test
+  -> OpenAI labels 10-20k training reviews (prompt tuned on reference dev)
   -> train baselines and DeBERTa           (Kaggle GPU)
-  -> evaluate once on the hidden gold test
+  -> evaluate once on the hidden reference test
   -> DeBERTa labels the remaining reviews
   -> monthly aspect trends -> Neon -> Streamlit dashboard on Azure
   -> live review box: predict, save, update the dashboard
@@ -41,7 +41,7 @@ Product fields kept: `parent_asin`, `product_type`, `product_title`, `brand`, `c
 
 `parent_asin` joins reviews to products.
 
-Folders: `data/interim` (filtered raw), `data/processed` (clean), `data/gold` (hand labels). All of `data/` is ignored by Git.
+Folders: `data/interim` (filtered raw), `data/processed` (clean), `data/gold` (reference labels). All of `data/` is ignored by Git.
 
 ### Cleaning
 - Remove duplicates, empty reviews and HTML tags such as `<br />`.
@@ -53,35 +53,44 @@ Folders: `data/interim` (filtered raw), `data/processed` (clean), `data/gold` (h
 
 Each aspect has one of four classes: `0` not mentioned, `1` negative, `2` neutral or mixed, `3` positive. An aspect that does not apply to a product type is stored as `-100` and skipped in training and scoring.
 
-Starting aspect list. It will be changed after reading real reviews.
+13 aspects, agreed after the EDA. Noise cancellation is counted under sound, and water resistance under build / durability.
 
 | Aspect | Headphones | Phones | Watches | Speakers | Tablets |
 |---|---|---|---|---|---|
 | battery | yes | yes | yes | yes | yes |
-| build quality | yes | yes | yes | yes | yes |
+| build / durability | yes | yes | yes | yes | yes |
 | price / value | yes | yes | yes | yes | yes |
 | connectivity | yes | yes | yes | yes | yes |
 | ease of use | yes | yes | yes | yes | yes |
+| service / returns | yes | yes | yes | yes | yes |
 | sound | yes | no | no | yes | no |
 | comfort | yes | no | yes | no | no |
 | display | no | yes | yes | no | yes |
 | camera | no | yes | no | no | yes |
 | performance | no | yes | no | no | yes |
 | tracking accuracy | no | no | yes | no | no |
+| mic / calls | yes | yes | no | yes | no |
 
 An overall sentiment column (negative, neutral, positive) is also planned.
 
 Star rating is never a label or a model input. It is used only to choose reviews and as a sanity check.
 
-### Gold set
-- Labelled by hand, about 150-200 reviews per training category, plus a small tablet set.
-- Split into dev (to improve the prompt) and hidden test (used once, at the end).
-- The hidden test is labelled without seeing any LLM output.
-- It has a random sample with the natural mix. Extra rare cases are reported separately.
+### Reference set
+Labelled by Claude, an AI model, not by a human. It is never called gold or human-labelled, and scores on it measure agreement with these labels, not true accuracy.
+
+| Set | Size | Use |
+|---|---|---|
+| test | 1,000 random, 200 per type including tablets | final scores, used once |
+| test rare | 100-150 picked by keywords | rare aspects, reported separately |
+| dev | 200 random plus about 150 picked for rare aspects | improve the labelling prompt |
+
+- The rules are in `docs/labelling_rules.md` and are used for both the reference labels and the OpenAI prompt.
+- Star rating is hidden while labelling.
+- The test sets are never used to improve the prompt or the model.
 
 ### LLM labelling
 - OpenAI API with about $4.50 of credit. Start with a nano model and the Batch API.
-- Order: test on gold dev, improve the prompt, then label the training set.
+- Order: test on reference dev, improve the prompt, then label the training set.
 - Output is structured JSON. Each review is labelled once.
 - About 1,000 reviews are labelled twice to check consistency.
 - Broken output and invalid labels are removed.
@@ -154,8 +163,8 @@ Streamlit, Docker, Azure Container Apps (student credit). The model is converted
 
 | Phase | Work | Status |
 |---|---|---|
-| 1. Data | Setup, collect, clean, explore | In progress |
-| 2. Gold set | Labelling rules, hand labels | Not started |
+| 1. Data | Setup, collect, clean, explore | Done |
+| 2. Reference set | Split, labelling rules, reference labels | In progress |
 | 3. LLM labelling | Prompt, training labels | Not started |
 | 4. Models | Baselines, DeBERTa | Not started |
 | 5. Experiments | Section 6 | Not started |
@@ -177,6 +186,7 @@ Phase 1 so far:
 
 - `data/interim/full` holds `products.parquet` and `reviews_0..9.parquet` (split for download; read as `reviews_*.parquet`).
 - `notebooks/02_clean.ipynb` is done: 4,812,623 reviews in, 4,664,907 kept. Removed: no words 13,139, Spanish 58,641, accessory products 17,802, duplicates 58,134. Output is in `data/processed`.
-- Next: `03_eda.ipynb`.
+- `notebooks/03_eda.ipynb` is done. It led to the 13 aspects in section 4, `max_length` 256, a product split of 80/10/10 and a plan of 12,000 training reviews.
+- Next: `04_reference_set.ipynb`.
 
 `docs/system-design.png` is an older draft (phones only, a different labeller). Where it differs, this file is correct.
