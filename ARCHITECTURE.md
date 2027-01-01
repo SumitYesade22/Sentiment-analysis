@@ -81,8 +81,7 @@ Labelled by Claude, an AI model, not by a human. It is never called gold or huma
 | Set | Size | Use |
 |---|---|---|
 | test | 1,000 random, 200 per type including tablets | final scores, used once |
-| test rare | 100-150 picked by keywords | rare aspects, reported separately |
-| dev | 200 random plus about 150 picked for rare aspects | improve the labelling prompt |
+| dev | 200 random plus 101 picked for rare aspects | improve the labelling prompt |
 
 - The rules are in `docs/labelling_rules.md` and are used for both the reference labels and the OpenAI prompt.
 - Star rating is hidden while labelling.
@@ -187,6 +186,6 @@ Phase 1 so far:
 - `data/interim/full` holds `products.parquet` and `reviews_0..9.parquet` (split for download; read as `reviews_*.parquet`).
 - `notebooks/02_clean.ipynb` is done: 4,812,623 reviews in, 4,664,907 kept. Removed: no words 13,139, Spanish 58,641, accessory products 17,802, duplicates 58,134. Output is in `data/processed`.
 - `notebooks/03_eda.ipynb` is done. It led to the 13 aspects in section 4, `max_length` 256, a product split of 80/10/10 and a plan of 12,000 training reviews.
-- Next: `04_reference_set.ipynb`.
+- `notebooks/04_reference_set.ipynb` has split the products and picked dev (301), test (1,000), train (12,510, at most 30 per product) and validation (1,500) reviews. Next: the user checks `docs/labelling_rules.md`, then Claude labels dev and test.
 
 `docs/system-design.png` is an older draft (phones only, a different labeller). Where it differs, this file is correct.

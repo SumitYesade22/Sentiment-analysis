@@ -13,7 +13,7 @@ Finds what customers like and dislike in each aspect of a product, and how that 
 | Collect the data | Done: 4,812,623 reviews | `notebooks/01_get_data.ipynb` |
 | Clean the data | Done: 4,664,907 reviews kept | `notebooks/02_clean.ipynb` |
 | Explore the data | Done: 13 aspects chosen | `notebooks/03_eda.ipynb` |
-| Build the reference set | Next | |
+| Build the reference set | In progress: reviews picked, labelling next | `notebooks/04_reference_set.ipynb` |
 | Label, train, evaluate, dashboard | Planned | |
 
 ## Run it
