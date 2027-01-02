@@ -88,12 +88,12 @@ Labelled by Claude, an AI model, not by a human. It is never called gold or huma
 - The test sets are never used to improve the prompt or the model.
 
 ### LLM labelling
-- OpenAI API with about $4.50 of credit. Start with a nano model and the Batch API.
+- OpenAI API with about $4.50 of credit. The model is `gpt-6-luna` with reasoning effort `low`, sent through the Batch API.
 - Order: test on reference dev, improve the prompt, then label the training set.
 - Output is structured JSON. Each review is labelled once.
-- About 1,000 reviews are labelled twice to check consistency.
+- Labelling about 1,000 reviews twice to check consistency: planned, not done yet.
 - Broken output and invalid labels are removed.
-- Run 200 reviews first and check the real cost.
+- Done: 14,010 reviews labelled for about $0.88. On the 301 dev reviews the average aspect macro-F1 against the reference labels is 0.84.
 
 ## 5. Splits and imbalance
 
@@ -133,6 +133,14 @@ Labelled by Claude, an AI model, not by a human. It is never called gold or huma
 - Sudden drops are flagged, with the reviews behind them.
 - The data ends in September 2023, and the dashboard says so.
 
+### Reasons behind each sentiment
+For every aspect that is mentioned, the labeller also returns a short reason: 2 to 6 words copied from the review, such as "drains in 2 hours". A reason that is not found in the review is dropped.
+
+- The model learns the labels first. Highlighting the reason words is added after that works.
+- The same words appear in the live review box and are counted, with similar phrases grouped, as the top issues on the dashboard.
+- If highlighting is not ready, the dashboard shows the sentence that contains the aspect keyword.
+- Longer output makes labelling cost more, which was checked on the dev reviews first.
+
 ### Live review box
 The user picks category, brand and product and types a review. DeBERTa predicts the aspects, the row is saved, and the dashboard updates.
 
@@ -163,8 +171,8 @@ Streamlit, Docker, Azure Container Apps (student credit). The model is converted
 | Phase | Work | Status |
 |---|---|---|
 | 1. Data | Setup, collect, clean, explore | Done |
-| 2. Reference set | Split, labelling rules, reference labels | In progress |
-| 3. LLM labelling | Prompt, training labels | Not started |
+| 2. Reference set | Split, labelling rules, reference labels | Done |
+| 3. LLM labelling | Prompt, training labels | Done |
 | 4. Models | Baselines, DeBERTa | Not started |
 | 5. Experiments | Section 6 | Not started |
 | 6. Trends | Score all reviews, monthly trends | Not started |
@@ -186,6 +194,7 @@ Phase 1 so far:
 - `data/interim/full` holds `products.parquet` and `reviews_0..9.parquet` (split for download; read as `reviews_*.parquet`).
 - `notebooks/02_clean.ipynb` is done: 4,812,623 reviews in, 4,664,907 kept. Removed: no words 13,139, Spanish 58,641, accessory products 17,802, duplicates 58,134. Output is in `data/processed`.
 - `notebooks/03_eda.ipynb` is done. It led to the 13 aspects in section 4, `max_length` 256, a product split of 80/10/10 and a plan of 12,000 training reviews.
-- `notebooks/04_reference_set.ipynb` has split the products and picked dev (301), test (1,000), train (12,510, at most 30 per product) and validation (1,500) reviews. Next: the user checks `docs/labelling_rules.md`, then Claude labels dev and test.
+- `notebooks/04_reference_set.ipynb` has split the products and picked dev (301), test (1,000), train (12,510, at most 30 per product) and validation (1,500) reviews. Claude then labelled dev and test.
+- `notebooks/05_llm_labelling.ipynb` tested the prompt on dev and labelled the bulk: 12,510 training and 1,491 validation reviews, in `data/processed/labelled`. Next: the baselines.
 
 `docs/system-design.png` is an older draft (phones only, a different labeller). Where it differs, this file is correct.

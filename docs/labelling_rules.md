@@ -45,3 +45,16 @@ The overall label is 1, 2 or 3. It is never 0.
 9. **Judge the reviewed product.** Comments about an old or a competing product do not count.
 10. **Expectations and other people count as the reviewer's view** when the reviewer reports them about this product: "My son says the mic is awful" gives mic_calls 1.
 11. **Overall is the reviewer's verdict on the purchase**, not the average of the aspects. If there is no clear verdict and there are both good and bad points, use 2.
+12. **"It works" is not an aspect.** "Works great", "no problems" or "does the job" alone give 0. Lasting over a stated time, or surviving a drop or water, is build_durability 3. "Well made" or "poor quality" about the product is build_durability.
+13. **Looks, colour and style are not an aspect.** "So pretty" is 0.
+14. **Condition on arrival is service_returns.** Scratches, dents, signs of use and missing or wrong parts, including a missing charger, belong here. A product that does not work at all on arrival is build_durability 1.
+15. **A good buy or a good deal is price_value 3.** "Would buy again" or "I recommend it" alone is 0.
+16. **Easy or hard pairing sets two aspects**, connectivity and ease_of_use.
+
+## Reasons
+
+For every aspect labelled 1, 2 or 3, also give the reason words.
+
+- Copy 2 to 6 words that stand together in the review, exactly as written, including spelling mistakes. One word is allowed when the review says no more.
+- Pick the words that show why the label was given, such as "broke in a month".
+- Give no reason for 0, -100 or the overall label.
